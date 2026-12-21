@@ -47,6 +47,7 @@ sSampler <- nimbleFunction(
     }else{#MH
       s.cand <- c(rnorm(1,model$s[i,1],scale), rnorm(1,model$s[i,2],scale))
       inbox <- s.cand[1]< xlim[2] & s.cand[1]> xlim[1] & s.cand[2] < ylim[2] & s.cand[2] > ylim[1]
+      accept <- FALSE
       if(inbox){
         model_lp_initial <- model$getLogProb(calcNodes)
         model$s[i, 1:2] <<- s.cand
@@ -58,9 +59,10 @@ sSampler <- nimbleFunction(
         } else {
           copy(from = mvSaved, to = model, row = 1, nodes = calcNodes, logProb = TRUE)
         }
-        if(adaptive){ #we only tune for z=0 proposals
-          adaptiveProcedure(accept)
-        }
+      }
+      #Count every random-walk proposal, including rejections outside the state space.
+      if(adaptive){
+        adaptiveProcedure(accept)
       }
     }
   },
